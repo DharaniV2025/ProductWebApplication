@@ -1,0 +1,44 @@
+import { errors, jwtVerify, SignJWT } from "jose";
+
+export const AUTH_COOKIE_NAME = "product-web-session";
+export const AUTH_SESSION_MAX_AGE = 60 * 60 * 8;
+
+export interface AuthSession {
+  email: string;
+}
+
+function getAuthSecret(): Uint8Array {
+  const secret = process.env.AUTH_SECRET;
+  if (!secret || new TextEncoder().encode(secret).byteLength < 32) {
+    throw new Error("AUTH_SECRET must be set to at least 32 characters.");
+  }
+
+  return new TextEncoder().encode(secret);
+}
+
+export function createSessionToken(email: string): Promise<string> {
+  return new SignJWT({ email })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime(`${AUTH_SESSION_MAX_AGE}s`)
+    .sign(getAuthSecret());
+}
+
+export async function verifySessionToken(
+  token: string | undefined,
+): Promise<AuthSession | null> {
+  if (!token) return null;
+
+  try {
+    const { payload } = await jwtVerify(token, getAuthSecret(), {
+      algorithms: ["HS256"],
+    });
+
+    return typeof payload.email === "string"
+      ? { email: payload.email }
+      : null;
+  } catch (error) {
+    if (error instanceof errors.JOSEError) return null;
+    throw error;
+  }
+}
