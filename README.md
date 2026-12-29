@@ -3,20 +3,33 @@
 Product storefront built with Next.js App Router, TypeScript, and Redux Toolkit.
 Products are loaded from the Fake Store REST API.
 
-## Getting started
+## Project setup
 
-Create a local session-signing secret with at least 32 characters:
+Install the dependencies:
+
+```bash
+npm install
+```
+
+`AUTH_SECRET` is required to sign authentication sessions. `.env.example`
+documents the required variable; create a local `.env.local` with a random
+secret of at least 32 bytes:
 
 ```powershell
 node -e "require('node:fs').writeFileSync('.env.local', 'AUTH_SECRET=' + require('node:crypto').randomBytes(32).toString('base64') + '\n')"
 ```
 
-Then install dependencies and start the app:
+`.env.local` is ignored by Git so the local signing secret is not published.
+
+## Run the application
+
+Start the development server:
 
 ```bash
-npm install
 npm run dev
 ```
+
+Open [http://localhost:3000](http://localhost:3000).
 
 Demo credentials:
 
@@ -25,6 +38,18 @@ Demo credentials:
 
 The demo credentials are intentionally hardcoded for this exercise and are not
 appropriate for production authentication.
+
+## Implementation overview
+
+- The login API checks the demo credentials and issues a signed, HTTP-only
+  session cookie. The Next.js 16 `proxy.ts` protects `/products` and redirects
+  authenticated users away from `/login`.
+- Product listing and detail pages fetch product data from the Fake Store REST
+  API. The listing supports search, category selection, and loading, error, and
+  empty-result states.
+- Redux Toolkit manages typed authentication and cart state. Cart quantity and
+  amount totals are derived from cart items with selectors rather than stored
+  separately.
 
 ## Project structure
 
