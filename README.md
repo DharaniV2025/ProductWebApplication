@@ -268,6 +268,7 @@ The production host must provide Node.js 20.9.0 or later and allow outbound requ
 | Problem | What to check |
 | --- | --- |
 | `npm ci` reports an engine/version error | Confirm `node --version` is 20.9.0 or later and `npm --version` is 10 or later, then run `npm ci` from the repository root. |
+| `npm ci` prints `ERESOLVE overriding peer dependency` warnings | The current Next.js ESLint plugins declare peer ranges through ESLint 9 while this project pins ESLint 10. In the verified install these warnings were non-fatal: `npm ci` completed with exit code 0 and reported no vulnerabilities, and `npm run lint` passed. |
 | Port 3000 is already in use | Run `npm run dev -- --port 3001`, then open `http://localhost:3001`. For production, run `$env:PORT=3001; npm run start` in PowerShell. |
 | `/products` redirects to `/login` | This is expected when signed out. Log in with the assessment credentials. If already logged in, clear the site's cookies and sign in again. |
 | Login says the server is misconfigured | If you set `AUTH_SECRET`, ensure it has at least 32 characters. Remove the override to use the local demo fallback, or replace it with a generated value and restart/redeploy. |
