@@ -1,39 +1,41 @@
 # Product Web Application
 
-Product storefront built with Next.js App Router, TypeScript, and Redux Toolkit.
-Products are loaded from the Fake Store REST API.
+A demo storefront built with Next.js App Router, TypeScript, Redux Toolkit, and
+the Fake Store REST API. It includes a hardcoded demo login, protected product
+routes, category/search filters, product details, and a shopping cart.
 
-## Project setup
+> This is an assessment/demo application, not production authentication. The
+> demo credentials and fallback session-signing key are public by design.
 
-Install the dependencies:
+## Requirements
+
+- Node.js 20.9 or newer
+- npm (the project includes `package-lock.json`)
+- Internet access for product data and images from Fake Store API
+
+## Setup
+
+Clone the repository and install dependencies:
 
 ```bash
+git clone https://github.com/DharaniV2025/ProductWebApplication.git
+cd ProductWebApplication
 npm install
 ```
 
-`AUTH_SECRET` is required to sign authentication sessions. `.env.example`
-documents the required variable; create a local `.env.local` with a random
-secret of at least 32 bytes:
-
-```powershell
-node -e "require('node:fs').writeFileSync('.env.local', 'AUTH_SECRET=' + require('node:crypto').randomBytes(32).toString('base64') + '\n')"
-```
-
-`.env.local` is ignored by Git so the local signing secret is not published.
-
-For deployment, the host does not automatically use `.env.example`. Add
-`AUTH_SECRET` in the hosting provider's environment-variable settings. For
-Vercel, open the project's **Settings → Environment Variables**, add
-`AUTH_SECRET` for Production (and Preview if needed), then redeploy. Generate
-a value with:
+No `.env` file or environment variable is required to run the assessment demo.
+An optional `AUTH_SECRET` can override the public demo signing key. If set, use
+the same value (at least 32 characters) for every instance of the deployment.
+Generate a value with:
 
 ```bash
 node -p "require('node:crypto').randomBytes(32).toString('base64')"
 ```
 
-Use the same secret for all instances of the same deployment. Do not commit
-the generated value. Use the public deployment URL to access the site from
-other devices; `localhost` is only available on the computer running the app.
+For local use, copy `.env.example` to `.env.local` and set the generated value
+as `AUTH_SECRET`. Never commit a private generated secret. For Vercel, add it in
+**Project Settings → Environment Variables** and redeploy. Without an override,
+the demo fallback keeps login working on a fresh clone or deployment.
 
 ## Run the application
 
@@ -43,47 +45,84 @@ Start the development server:
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000). `localhost` is only
+reachable from the computer running the server; reviewers on other devices need
+the app deployed to a public hosting URL.
 
-Demo credentials:
+To run the production build locally:
 
-- Email: `admin@test.com`
-- Password: `admin123`
+```bash
+npm run build
+npm start
+```
 
-The demo credentials are intentionally hardcoded for this exercise and are not
-appropriate for production authentication.
+## Demo login
 
-## Implementation overview
+- **Email:** `admin@test.com`
+- **Password:** `admin123`
 
-- The login API checks the demo credentials and issues a signed, HTTP-only
-  session cookie. The Next.js 16 `proxy.ts` protects `/products` and redirects
-  authenticated users away from `/login`.
-- Product listing and detail pages fetch product data from the Fake Store REST
-  API. The listing supports search, category selection, and loading, error, and
-  empty-result states.
-- Redux Toolkit manages typed authentication and cart state. Cart quantity and
-  amount totals are derived from cart items with selectors rather than stored
-  separately.
-- This demo does not use a database: the credentials are hardcoded, products
-  come from the Fake Store REST API, and cart state is held in Redux in the
-  browser session.
+The login API checks these hardcoded credentials and sets an HTTP-only session
+cookie. Successful login redirects to `/products`. Next.js 16's `src/proxy.ts`
+redirects unauthenticated requests for `/products` and its detail routes to
+`/login`, and redirects authenticated `/login` requests to `/products`.
+
+There is no user registration, role, device, browser, or location restriction.
+The hardcoded credentials are intentionally public for this assessment and
+must not be used for a real production account.
+
+## Features and implementation
+
+- **Products:** `/products` fetches the catalog from
+  `https://fakestoreapi.com/products`. It includes text search, category
+  selection, and loading, error, and empty-result states.
+- **Product details:** `/products/[id]` displays product image, name,
+  description, price, and rating.
+- **Cart:** Redux Toolkit manages cart items, add/increase/decrease, remove, and
+  clear actions. Quantity and amount totals are derived from cart items with a
+  memoized selector; they are not duplicated in Redux state.
+- **Authentication API:** `POST /api/auth/login`, `GET /api/auth/session`, and
+  `POST /api/auth/logout`.
+- **REST data source:** Fake Store API supplies product data; the app does not
+  include a separate product backend.
+- **Database:** No database is used or required by this assessment. Credentials
+  are hardcoded, and cart state is in Redux in the current browser session.
+
+## Dependencies
+
+Runtime dependencies:
+
+- `next` - App Router, page rendering, and request proxy
+- `react`, `react-dom` - UI
+- `@reduxjs/toolkit`, `react-redux` - typed application/cart state
+- `jose` - signed session tokens
+
+Development dependencies:
+
+- `typescript`, `@types/node`, `@types/react`, `@types/react-dom` - TypeScript
+  and type definitions
+- `eslint`, `eslint-config-next` - linting
 
 ## Project structure
 
-- `src/app/login` - login route
-- `src/app/products` - product listing and dynamic detail route
-- `src/app/cart` - cart route
-- `src/app/api/auth` - login, logout, and session REST endpoints
-- `src/components` - shared UI and Redux provider
-- `src/features/auth` - typed authentication state
-- `src/features/cart` - cart reducers and item state
-- `src/features/products` - product detail view
-- `src/lib` - auth and product API utilities
-- `src/proxy.ts` - Next.js 16 request proxy protecting product routes
-- `src/store` - Redux store, typed hooks, and derived cart selectors
-- `src/types` - shared TypeScript types
+```text
+src/
+  app/
+    api/auth/       Login, session, and logout REST endpoints
+    cart/           Cart page
+    login/          Login page
+    products/       Product listing and [id] detail route
+  components/       Shared UI and Redux provider
+  features/
+    auth/           Authentication slice and state types
+    cart/           Cart slice and item types
+    products/       Product detail view
+  lib/              Auth, product API, and formatting helpers
+  store/            Redux store, typed hooks, cart selectors
+  types/            Shared Product types
+  proxy.ts          Product/login route protection
+```
 
-## Checks
+## Validation scripts
 
 ```bash
 npm run lint

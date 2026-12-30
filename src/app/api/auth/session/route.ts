@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
 
     console.error(error.message);
     return NextResponse.json(
-      { error: "Authentication is temporarily unavailable because the server is missing AUTH_SECRET." },
+      { error: "Authentication is temporarily unavailable because AUTH_SECRET must be at least 32 characters." },
       { status: 503 },
     );
   }

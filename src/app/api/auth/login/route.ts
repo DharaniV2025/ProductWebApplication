@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
 
     console.error(error.message);
     return NextResponse.json(
-      { error: "Login is temporarily unavailable because the server is missing AUTH_SECRET." },
+      { error: "Login is temporarily unavailable because AUTH_SECRET must be at least 32 characters." },
       { status: 503 },
     );
   }
