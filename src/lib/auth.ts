@@ -7,10 +7,17 @@ export interface AuthSession {
   email: string;
 }
 
+export class AuthConfigurationError extends Error {
+  constructor() {
+    super("Authentication is not configured. Set AUTH_SECRET to a secret of at least 32 characters.");
+    this.name = "AuthConfigurationError";
+  }
+}
+
 function getAuthSecret(): Uint8Array {
   const secret = process.env.AUTH_SECRET;
   if (!secret || new TextEncoder().encode(secret).byteLength < 32) {
-    throw new Error("AUTH_SECRET must be set to at least 32 characters.");
+    throw new AuthConfigurationError();
   }
 
   return new TextEncoder().encode(secret);

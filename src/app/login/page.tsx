@@ -25,15 +25,23 @@ export default function LoginPage() {
         body: JSON.stringify({ email, password }),
       });
 
+      const payload: unknown = await response.json();
+
       if (response.status === 401) {
         setError("The email or password is incorrect.");
         return;
       }
       if (!response.ok) {
-        throw new Error(`Login failed with HTTP ${response.status}.`);
+        const serverMessage =
+          typeof payload === "object" &&
+          payload !== null &&
+          "error" in payload &&
+          typeof payload.error === "string"
+            ? payload.error
+            : `Login failed with HTTP ${response.status}.`;
+        throw new Error(serverMessage);
       }
 
-      const payload: unknown = await response.json();
       if (
         typeof payload !== "object" ||
         payload === null ||
@@ -49,7 +57,11 @@ export default function LoginPage() {
     } catch (caughtError) {
       console.error("Unable to log in.", caughtError);
       setError(
-        "Login could not be completed. Check the server authentication configuration and try again.",
+        caughtError instanceof TypeError
+          ? "Unable to reach the login service. Check that the application is running and try again."
+          : caughtError instanceof Error
+            ? caughtError.message
+            : "Login could not be completed. Please try again.",
       );
     } finally {
       setIsSubmitting(false);

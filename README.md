@@ -21,6 +21,20 @@ node -e "require('node:fs').writeFileSync('.env.local', 'AUTH_SECRET=' + require
 
 `.env.local` is ignored by Git so the local signing secret is not published.
 
+For deployment, the host does not automatically use `.env.example`. Add
+`AUTH_SECRET` in the hosting provider's environment-variable settings. For
+Vercel, open the project's **Settings → Environment Variables**, add
+`AUTH_SECRET` for Production (and Preview if needed), then redeploy. Generate
+a value with:
+
+```bash
+node -p "require('node:crypto').randomBytes(32).toString('base64')"
+```
+
+Use the same secret for all instances of the same deployment. Do not commit
+the generated value. Use the public deployment URL to access the site from
+other devices; `localhost` is only available on the computer running the app.
+
 ## Run the application
 
 Start the development server:
@@ -50,6 +64,9 @@ appropriate for production authentication.
 - Redux Toolkit manages typed authentication and cart state. Cart quantity and
   amount totals are derived from cart items with selectors rather than stored
   separately.
+- This demo does not use a database: the credentials are hardcoded, products
+  come from the Fake Store REST API, and cart state is held in Redux in the
+  browser session.
 
 ## Project structure
 

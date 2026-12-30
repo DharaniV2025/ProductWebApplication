@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   AUTH_COOKIE_NAME,
   AUTH_SESSION_MAX_AGE,
+  AuthConfigurationError,
   createSessionToken,
 } from "@/lib/auth";
 
@@ -42,7 +43,19 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const token = await createSessionToken(ADMIN_EMAIL);
+  let token: string;
+  try {
+    token = await createSessionToken(ADMIN_EMAIL);
+  } catch (error) {
+    if (!(error instanceof AuthConfigurationError)) throw error;
+
+    console.error(error.message);
+    return NextResponse.json(
+      { error: "Login is temporarily unavailable because the server is missing AUTH_SECRET." },
+      { status: 503 },
+    );
+  }
+
   const response = NextResponse.json({ email: ADMIN_EMAIL });
   response.cookies.set(AUTH_COOKIE_NAME, token, {
     httpOnly: true,
